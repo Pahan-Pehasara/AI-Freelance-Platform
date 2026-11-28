@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payments | AI Freelancing Platform</title>
+
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 32px 16px;
+        background: #f1f5f9;
+        color: #172033;
+        font-family: Arial, sans-serif;
+        line-height: 1.5;
+      }
+      main { max-width: 900px; margin: auto; }
+      a { color: #15803d; }
+      .card {
+        margin-top: 24px;
+        padding: 28px;
+        background: white;
+        border: 1px solid #dce5ef;
+        border-radius: 14px;
+      }
+      h1, h2 { margin-top: 0; }
+      label { display: block; margin: 18px 0 6px; font-weight: bold; }
+      input, select, button {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        font: inherit;
+      }
+      input, select { border: 1px solid #9aacc4; }
+      input:focus, select:focus, button:focus-visible {
+        outline: 2px solid #15803d;
+        outline-offset: 2px;
+      }
+      fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+      button {
+        margin-top: 20px;
+        border: 0;
+        background: #15803d;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.6; cursor: wait; }
+      .totals {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+      }
+      .totals div {
+        padding: 14px;
+        border: 1px solid #dce5ef;
+        border-radius: 8px;
+      }
+      dd { margin: 0; font-size: 1.2rem; font-weight: bold; }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td {
+        padding: 10px;
+        border-bottom: 1px solid #dce5ef;
+        text-align: left;
+        vertical-align: top;
+      }
+      td:last-child { overflow-wrap: anywhere; min-width: 140px; }
+      #message { min-height: 24px; }
+      #message.error { color: #b91c1c; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <a href="/dashboard.html">← Back to dashboard</a>
+
+      <section class="card">
+        <h1>Payments</h1>
+        <p>
+          This page records payments only. No money is transferred. All amounts
+          are in LKR.
+        </p>
+
+        <label for="assignment">Assignment</label>
+        <select id="assignment" disabled></select>
+        <button id="refresh" type="button">Refresh</button>
+        <p id="message" role="status" aria-live="polite">Loading...</p>
+      </section>
+
+      <div id="details" hidden>
+        <section class="card">
+          <h2 id="title"></h2>
+          <p id="people"></p>
+          <dl class="totals">
+            <div><dt>Agreed amount</dt><dd id="agreed"></dd></div>
+            <div><dt>Total completed payments</dt><dd id="paid"></dd></div>
+            <div><dt>Outstanding balance</dt><dd id="outstanding"></dd></div>
+          </dl>
+          <p id="note"></p>
+
+          <form id="paymentForm" hidden>
+            <fieldset id="fields">
+              <label for="amount">Amount (LKR)</label>
+              <input id="amount" type="number" min="0.01" step="0.01" required />
+
+              <label for="method">Payment method</label>
+              <select id="method" required>
+                <option value="">Select a method</option>
+                <option value="BankTransfer">Bank transfer</option>
+                <option value="Card">Card</option>
+                <option value="Cash">Cash</option>
+                <option value="Other">Other</option>
+              </select>
+
+              <label for="reference">Transaction reference (optional)</label>
+              <input id="reference" type="text" maxlength="100" />
+
+              <button type="submit">Record payment</button>
+            </fieldset>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Payment history</h2>
+          <p id="empty">No payments recorded yet.</p>
+          <div class="table-wrap">
+            <table id="table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th>Method</th>
+                  <th>Status</th>
+                  <th>Reference</th>
+                </tr>
+              </thead>
+              <tbody id="history"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const byID = (id) => document.getElementById(id);
+      const select = byID("assignment");
+      const form = byID("paymentForm");
+      let userRole = "";
+      let busy = false;
+
+      function money(value) {
+        return (
+          "LKR " +
+          Number(value).toLocaleString("en-LK", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })
+        );
+      }
+
+      function showMessage(text, isError) {
+        byID("message").textContent = text;
+        byID("message").className = isError ? "error" : "";
+      }
+
+      // Locks every control so that a request cannot be repeated.
+      function setBusy(value) {
+        busy = value;
+        byID("fields").disabled = value;
+        byID("refresh").disabled = value;
+        select.disabled = value || !select.options.length;
+      }
+
+      async function api(url, options) {
+        const response = await fetch(url, { cache: "no-store", ...options });
+
+        if (response.status === 401) {
+          window.location.replace("/login.html");
+        }
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(data.message || "The request failed.");
+        }
+
+        return data;
+      }
+
+      async function loadDetails() {
+        byID("details").hidden = true;
+
+        if (!select.value) return;
+
+        const data = await api("/api/payments/" + select.value);
+        const item = data.assignment;
+        const open = ["InProgress", "Completed"].includes(item.projectStatus);
+        const due = Number(item.outstandingAmount);
+
+        byID("title").textContent = item.projectTitle;
+        byID("people").textContent =
+          "Client: " + item.clientName +
+          " | Freelancer: " + item.freelancerName +
+          " | Status: " + item.projectStatus;
+        byID("agreed").textContent = money(item.agreedAmount);
+        byID("paid").textContent = money(item.totalPaid);
+        byID("outstanding").textContent = money(due);
+        byID("amount").max = due.toFixed(2);
+
+        form.hidden = !(userRole === "Client" && open && due > 0);
+        byID("note").textContent =
+          due <= 0
+            ? "This assignment is fully paid."
+            : !open
+              ? "Payments require an in-progress or completed project."
+              : "";
+
+        byID("history").replaceChildren(
+          ...data.payments.map(function (payment) {
+            const row = document.createElement("tr");
+
+            [
+              new Date(payment.recordedAt).toLocaleString("en-LK", {
+                timeZone: "Asia/Colombo",
+              }),
+              money(payment.amount),
+              payment.paymentMethod,
+              payment.paymentStatus,
+              payment.transactionReference || "-",
+            ].forEach(function (value) {
+              row.insertCell().textContent = value;
+            });
+
+            return row;
+          }),
+        );
+
+        byID("empty").hidden = data.payments.length > 0;
+        byID("table").hidden = data.payments.length === 0;
+        byID("details").hidden = false;
+      }
+
+      async function loadAssignments() {
+        const selected = select.value;
+        const data = await api("/api/payments");
+        userRole = data.userRole;
+
+        select.replaceChildren(
+          ...data.assignments.map(function (item) {
+            return new Option(
+              item.projectTitle + " (#" + item.assignmentID + ")",
+              item.assignmentID,
+            );
+          }),
+        );
+
+        if (data.assignments.some((i) => String(i.assignmentID) === selected)) {
+          select.value = selected;
+        }
+
+        await loadDetails();
+      }
+
+      async function run(task) {
+        setBusy(true);
+        showMessage("Loading...");
+
+        try {
+          await task();
+          showMessage(select.options.length ? "" : "You have no assignments yet.");
+        } catch (error) {
+          byID("details").hidden = true;
+          showMessage(error.message, true);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      select.addEventListener("change", function () {
+        form.reset();
+        run(loadDetails);
+      });
+
+      byID("refresh").addEventListener("click", () => run(loadAssignments));
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        if (busy) return;
+
+        const url = "/api/payments/" + select.value;
+        const body = JSON.stringify({
+          amount: byID("amount").value,
+          paymentMethod: byID("method").value,
+          transactionReference: byID("reference").value,
+        });
+
+        setBusy(true);
+        showMessage("Recording payment...");
+
+        let result;
+        let failed = false;
+
+        try {
+          const data = await api(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: body,
+          });
+          result = data.message;
+          form.reset();
+        } catch (error) {
+          failed = true;
+          result = error.message;
+        }
+
+        // Reload the balance and history whether or not the request succeeded.
+        try {
+          await loadDetails();
+        } catch (error) {
+          failed = true;
+          result += " Refresh and check the history before trying again.";
+        }
+
+        showMessage(result, failed);
+        setBusy(false);
+      });
+
+      run(loadAssignments);
+    </script>
+  </body>
+</html>
+
