@@ -56,6 +56,8 @@ app.use("/api", function (req, res, next) {
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/dashboard", require("./routes/dashboard"));
 app.use("/api/profile", require("./routes/profile"));
+app.use("/api/freelancer-profile", require("./routes/freelancer-profile"));
+app.use("/api/freelancer-directory", require("./routes/freelancer-directory"));
 app.use("/api/catalog", require("./routes/catalog"));
 app.use("/api/projects", require("./routes/projects"));
 app.use("/api/work", require("./routes/work"));

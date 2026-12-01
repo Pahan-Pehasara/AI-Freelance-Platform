@@ -225,10 +225,22 @@
           </a>
 
           <a id="findWorkLink"
-             href="/find-work.html"
-             hidden>
-            Find work
-          </a>
+   href="/find-work.html"
+   hidden>
+  Find work
+</a>
+
+<a id="manageSkillsLink"
+   href="/freelancer-profile.html"
+   hidden>
+  Manage Skills &amp; Services
+</a>
+
+<a id="findFreelancersLink"
+   href="/freelancers.html"
+   hidden>
+  Find Freelancers
+</a>
 
           <button id="logoutButton" type="button">
             Sign out
@@ -319,6 +331,12 @@
       const findWorkLink =
         document.getElementById("findWorkLink");
 
+      const manageSkillsLink =
+        document.getElementById("manageSkillsLink");
+
+      const findFreelancersLink =
+        document.getElementById("findFreelancersLink");
+
 
       function showMessage(text, isError = false) {
 
@@ -389,6 +407,11 @@
           reviewProposalsLink.hidden = !isClient;
 
           findWorkLink.hidden = !isFreelancer;
+          manageSkillsLink.hidden = !isFreelancer;
+         findFreelancersLink.hidden = !isClient;
+
+
+
 
 
 
