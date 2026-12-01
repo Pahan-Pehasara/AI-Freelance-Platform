@@ -8,9 +8,9 @@ router.use(requireAuth);
 
 router.get("/", async function (req, res) {
   try {
-    const result = await pool.request()
-      .input("UserID", sql.Int, req.user.userID)
-      .query(`
+    const result = await pool
+      .request()
+      .input("UserID", sql.Int, req.user.userID).query(`
         SELECT
           a.AssignmentID AS assignmentID,
           p.ProjectID AS projectID,
@@ -35,32 +35,35 @@ router.get("/", async function (req, res) {
       `);
 
     return res.json({
-      assignments: result.recordset
+      assignments: result.recordset,
     });
-
   } catch (error) {
     console.error("Assignment lookup failed:", error.message);
 
     return res.status(500).json({
-      message: "Unable to load assignments."
+      message: "Unable to load assignments.",
     });
   }
 });
 
 router.post("/:assignmentID/complete", async function (req, res) {
+  if (req.user.userRole !== "Client") {
+    return res.status(403).json({
+      message: "Only the owning Client can complete a project.",
+    });
+  }
 
   const assignmentID = Number(req.params.assignmentID);
 
   if (!Number.isInteger(assignmentID) || assignmentID < 1) {
     return res.status(400).json({
-      message: "Invalid assignment ID."
+      message: "Invalid assignment ID.",
     });
   }
 
   const transaction = new sql.Transaction(pool);
 
   try {
-
     await transaction.begin();
 
     const request = new sql.Request(transaction);
@@ -80,38 +83,41 @@ router.post("/:assignmentID/complete", async function (req, res) {
             AND p.ProjectStatus = 'InProgress'
             AND a.CompletedAt IS NULL;
 
-        UPDATE dbo.Assignment
-        SET CompletedAt = GETDATE()
-        WHERE
-            AssignmentID = @AssignmentID
-            AND CompletedAt IS NULL;
+        UPDATE a
+SET a.CompletedAt = SYSUTCDATETIME()
+FROM dbo.Assignment AS a
+INNER JOIN dbo.Project AS p
+    ON p.ProjectID = a.ProjectID
+WHERE
+    a.AssignmentID = @AssignmentID
+    AND p.ClientID = @UserID
+    AND p.ProjectStatus = 'Completed'
+    AND a.CompletedAt IS NULL;
     `);
 
-    if (result.rowsAffected[0] === 0 && result.rowsAffected[1] === 0) {
+    if (result.rowsAffected[0] !== 1 || result.rowsAffected[1] !== 1) {
       await transaction.rollback();
 
       return res.status(409).json({
-        message: "This assignment has already been completed or cannot be completed."
+        message:
+          "This assignment has already been completed or cannot be completed.",
       });
     }
 
     await transaction.commit();
 
     return res.json({
-      message: "Project marked as completed."
+      message: "Project marked as completed.",
     });
-
   } catch (error) {
-
     await transaction.rollback();
 
     console.error("Complete assignment failed:", error.message);
 
     return res.status(500).json({
-      message: "Unable to complete assignment."
+      message: "Unable to complete assignment.",
     });
   }
-
 });
 
 module.exports = router;
