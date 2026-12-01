@@ -61,6 +61,7 @@ app.use("/api/freelancer-directory", require("./routes/freelancer-directory"));
 app.use("/api/catalog", require("./routes/catalog"));
 app.use("/api/projects", require("./routes/projects"));
 app.use("/api/work", require("./routes/work"));
+app.use("/api/payments", require("./routes/payments"));
 app.use("/api/client-proposals", require("./routes/client-proposals"));
 app.use("/api/assignments", require("./routes/assignments"));
 
