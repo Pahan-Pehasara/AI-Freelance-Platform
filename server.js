@@ -64,6 +64,8 @@ app.use("/api/work", require("./routes/work"));
 app.use("/api/payments", require("./routes/payments"));
 app.use("/api/client-proposals", require("./routes/client-proposals"));
 app.use("/api/assignments", require("./routes/assignments"));
+app.use("/api/reviews", require("./routes/reviews"));
+app.use("/api/reports", require("./routes/reports"));
 
 app.use(express.static(path.join(__dirname, "public")));
 
