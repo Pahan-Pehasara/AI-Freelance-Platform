@@ -1,4 +1,181 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Management Reports</title><style>body{font:16px system-ui,sans-serif;background:#f5f7fb;color:#182238;margin:0}main{max-width:1100px;margin:35px auto;padding:0 18px}section{background:white;border-radius:12px;padding:22px;margin:18px 0;box-shadow:0 2px 12px #15223a13;overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}td,th{text-align:left;padding:10px;border-bottom:1px solid #e0e5ee}th{background:#eef2fb}#error{color:#a21c28}.cards{display:flex;gap:14px;flex-wrap:wrap}.card{padding:16px;background:#eef2fb;border-radius:8px;min-width:140px}a{margin-right:18px}</style></head><body><main><nav><a href="/">Home</a><a href="/reviews.html">Reviews</a></nav><h1>Management Reports</h1><p>Restricted to signed-in Admin and Manager accounts.</p><p id="error" role="alert"></p><section><h2>Totals</h2><div class="cards" id="totals"></div></section><section><h2>Project status counts</h2><div id="status"></div></section><section><h2>Project & payment summary</h2><div id="projects"></div></section><section><h2>Freelancer summary</h2><div id="freelancers"></div></section></main><script>
-const el=id=>document.getElementById(id);const money=x=>x==null?'—':Number(x).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-function table(target,headers,rows){const t=document.createElement('table');const head=document.createElement('thead');const tr=document.createElement('tr');for(const h of headers){const th=document.createElement('th');th.textContent=h;tr.append(th)}head.append(tr);t.append(head);const body=document.createElement('tbody');for(const row of rows){const tr=document.createElement('tr');for(const val of row){const td=document.createElement('td');td.textContent=val==null?'—':String(val);tr.append(td)}body.append(tr)}t.append(body);el(target).replaceChildren(t)}
-(async()=>{try{const response=await fetch('/api/reports/summary',{credentials:'same-origin'});const data=await response.json();if(!response.ok)throw Error(data.message||'Unable to load reports');for(const [label,value] of [['Projects',data.totals.totalProjects],['Assigned',data.totals.assignedProjects],['Paid',money(data.totals.totalPaid)],['Outstanding',money(data.totals.totalOutstanding)]]){const d=document.createElement('div');d.className='card';d.textContent=label+': '+value;el('totals').append(d)}table('status',['Status','Projects'],data.statusCounts.map(x=>[x.projectStatus,x.projectCount]));table('projects',['Project','Client','Status','Budget','Agreed','Paid','Outstanding'],data.projects.map(x=>[x.title,x.clientName,x.projectStatus,money(x.budget),money(x.agreedAmount),money(x.totalPaid),money(x.outstandingAmount)]));table('freelancers',['Freelancer','Assigned','Completed','Average rating'],data.freelancers.map(x=>[x.fullName,x.assignedProjects,x.completedProjects,x.averageRating??'Not rated']))}catch(e){el('error').textContent=e.message}})();</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Management Reports</title>
+    <style>
+      body {
+        font:
+          16px system-ui,
+          sans-serif;
+        background: #f5f7fb;
+        color: #182238;
+        margin: 0;
+      }
+      main {
+        max-width: 1100px;
+        margin: 35px auto;
+        padding: 0 18px;
+      }
+      section {
+        background: white;
+        border-radius: 12px;
+        padding: 22px;
+        margin: 18px 0;
+        box-shadow: 0 2px 12px #15223a13;
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px;
+      }
+      td,
+      th {
+        text-align: left;
+        padding: 10px;
+        border-bottom: 1px solid #e0e5ee;
+      }
+      th {
+        background: #eef2fb;
+      }
+      #error {
+        color: #a21c28;
+      }
+      .cards {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .card {
+        padding: 16px;
+        background: #eef2fb;
+        border-radius: 8px;
+        min-width: 140px;
+      }
+      a {
+        margin-right: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="/login.html">Account / Sign out</a>
+      </nav>
+      <h1>Management Reports</h1>
+      <p>Restricted to signed-in Admin and Manager accounts.</p>
+      <p id="error" role="alert"></p>
+      <section>
+        <h2>Totals</h2>
+        <div class="cards" id="totals"></div>
+      </section>
+      <section>
+        <h2>Project status counts</h2>
+        <div id="status"></div>
+      </section>
+      <section>
+        <h2>Project & payment summary</h2>
+        <div id="projects"></div>
+      </section>
+      <section>
+        <h2>Freelancer summary</h2>
+        <div id="freelancers"></div>
+      </section>
+    </main>
+    <script>
+      const el = (id) => document.getElementById(id);
+      const money = (x) =>
+        x == null
+          ? "—"
+          : Number(x).toLocaleString(undefined, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
+      function table(target, headers, rows) {
+        const t = document.createElement("table");
+        const head = document.createElement("thead");
+        const tr = document.createElement("tr");
+        for (const h of headers) {
+          const th = document.createElement("th");
+          th.textContent = h;
+          tr.append(th);
+        }
+        head.append(tr);
+        t.append(head);
+        const body = document.createElement("tbody");
+        for (const row of rows) {
+          const tr = document.createElement("tr");
+          for (const val of row) {
+            const td = document.createElement("td");
+            td.textContent = val == null ? "—" : String(val);
+            tr.append(td);
+          }
+          body.append(tr);
+        }
+        t.append(body);
+        el(target).replaceChildren(t);
+      }
+      (async () => {
+        try {
+          const response = await fetch("/api/reports/summary", {
+            credentials: "same-origin",
+          });
+          const data = await response.json();
+          if (!response.ok)
+            throw Error(data.message || "Unable to load reports");
+          for (const [label, value] of [
+            ["Projects", data.totals.totalProjects],
+            ["Assigned", data.totals.assignedProjects],
+            ["Paid", money(data.totals.totalPaid)],
+            ["Outstanding", money(data.totals.totalOutstanding)],
+          ]) {
+            const d = document.createElement("div");
+            d.className = "card";
+            d.textContent = label + ": " + value;
+            el("totals").append(d);
+          }
+          table(
+            "status",
+            ["Status", "Projects"],
+            data.statusCounts.map((x) => [x.projectStatus, x.projectCount]),
+          );
+          table(
+            "projects",
+            [
+              "Project",
+              "Client",
+              "Status",
+              "Budget",
+              "Agreed",
+              "Paid",
+              "Outstanding",
+            ],
+            data.projects.map((x) => [
+              x.title,
+              x.clientName,
+              x.projectStatus,
+              money(x.budget),
+              money(x.agreedAmount),
+              money(x.totalPaid),
+              money(x.outstandingAmount),
+            ]),
+          );
+          table(
+            "freelancers",
+            ["Freelancer", "Assigned", "Completed", "Average rating"],
+            data.freelancers.map((x) => [
+              x.fullName,
+              x.assignedProjects,
+              x.completedProjects,
+              x.averageRating ?? "Not rated",
+            ]),
+          );
+        } catch (e) {
+          el("error").textContent = e.message;
+        }
+      })();
+    </script>
+  </body>
+</html>

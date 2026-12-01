@@ -312,6 +312,25 @@
         showMessage("Loading your dashboard...");
 
         try {
+          const accountResponse = await fetch("/api/auth/me", {
+            cache: "no-store",
+          });
+
+          if (accountResponse.status === 401) {
+            window.location.replace("/login.html");
+            return;
+          }
+
+          const accountData = await accountResponse.json();
+
+          if (!accountResponse.ok || !accountData.user) {
+            throw new Error(accountData.message || "Unable to load account.");
+          }
+
+          if (["Admin", "Manager"].includes(accountData.user.userRole)) {
+            window.location.replace("/reports.html");
+            return;
+          }
           const response = await fetch("/api/dashboard", {
             cache: "no-store",
           });

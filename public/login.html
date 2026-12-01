@@ -105,7 +105,9 @@
         <p id="accountRole"></p>
 
         <p>
-          <a href="/dashboard.html">Open dashboard</a>
+          <a id="accountDestinationLink" href="/dashboard.html">
+            Open dashboard
+          </a>
         </p>
 
         <button id="logoutButton" type="button">Sign out</button>
@@ -154,6 +156,15 @@
 
         document.getElementById("accountRole").textContent =
           "Account type: " + data.user.userRole;
+        const isStaff = ["Admin", "Manager"].includes(data.user.userRole);
+        const destinationLink = document.getElementById(
+          "accountDestinationLink",
+        );
+
+        destinationLink.href = isStaff ? "/reports.html" : "/dashboard.html";
+        destinationLink.textContent = isStaff
+          ? "Open reports"
+          : "Open dashboard";
 
         loginPanel.hidden = true;
         accountPanel.hidden = false;
