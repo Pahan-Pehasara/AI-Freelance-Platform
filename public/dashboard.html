@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
   <head>
@@ -205,153 +204,107 @@
   <body>
     <header>
       <nav class="navigation" aria-label="Main navigation">
-
         <span class="brand">AI Freelancing Platform</span>
 
         <div class="navigation-actions">
-
           <a href="/profile.html">Edit profile</a>
 
-          <a id="myProjectsLink"
-             href="/projects.html"
-             hidden>
-            My projects
-          </a>
+          <a id="myProjectsLink" href="/projects.html" hidden> My projects </a>
 
-          <a id="reviewProposalsLink"
-             href="/client-proposals.html"
-             hidden>
+          <a id="reviewProposalsLink" href="/client-proposals.html" hidden>
             Review Proposals
           </a>
 
-          <a id="findWorkLink"
-   href="/find-work.html"
-   hidden>
-  Find work
-</a>
+          <a id="findWorkLink" href="/find-work.html" hidden> Find work </a>
 
-<a id="manageSkillsLink"
-   href="/freelancer-profile.html"
-   hidden>
-  Manage Skills &amp; Services
-</a>
+          <a id="manageSkillsLink" href="/freelancer-profile.html" hidden>
+            Manage Skills &amp; Services
+          </a>
 
-<a id="findFreelancersLink"
-   href="/freelancers.html"
-   hidden>
-  Find Freelancers
-</a>
+          <a id="findFreelancersLink" href="/freelancers.html" hidden>
+            Find Freelancers
+          </a>
+          <a id="assignmentsLink" href="/assignments.html" hidden>
+            My Assignments
+          </a>
 
-          <button id="logoutButton" type="button">
-            Sign out
-          </button>
+          <a id="paymentsLink" href="/payments.html" hidden> Payments </a>
 
+          <a id="reviewsLink" href="/reviews.html" hidden> Reviews </a>
+
+          <button id="logoutButton" type="button">Sign out</button>
         </div>
       </nav>
     </header>
 
     <main>
-
       <div class="page-heading">
-
         <div>
           <h1 id="pageTitle">Dashboard</h1>
 
-          <p id="pageSubtitle" class="subtitle">
-            Your activity at a glance.
-          </p>
+          <p id="pageSubtitle" class="subtitle">Your activity at a glance.</p>
         </div>
 
-        <button id="refreshButton" type="button">
-          Refresh
-        </button>
-
+        <button id="refreshButton" type="button">Refresh</button>
       </div>
 
-      <p id="message"
-         class="message"
-         role="status"
-         aria-live="polite">
+      <p id="message" class="message" role="status" aria-live="polite">
         Loading your dashboard...
       </p>
 
       <div id="dashboardContent" hidden>
-
-        <section class="account-summary"
-                 aria-label="Your account">
-
+        <section class="account-summary" aria-label="Your account">
           <h2 id="welcome"></h2>
 
           <p id="accountEmail"></p>
 
           <span id="accountRole" class="badge"></span>
-
         </section>
 
         <section aria-label="Activity summary">
-
           <dl id="stats" class="stats"></dl>
-
         </section>
 
-        <p id="emptyMessage"
-           class="empty-message"
-           hidden>
-        </p>
-
+        <p id="emptyMessage" class="empty-message" hidden></p>
       </div>
-
     </main>
 
     <script>
-      const content =
-        document.getElementById("dashboardContent");
+      const content = document.getElementById("dashboardContent");
 
-      const message =
-        document.getElementById("message");
+      const message = document.getElementById("message");
 
-      const stats =
-        document.getElementById("stats");
+      const stats = document.getElementById("stats");
 
-      const emptyMessage =
-        document.getElementById("emptyMessage");
+      const emptyMessage = document.getElementById("emptyMessage");
 
-      const refreshButton =
-        document.getElementById("refreshButton");
+      const refreshButton = document.getElementById("refreshButton");
 
-      const logoutButton =
-        document.getElementById("logoutButton");
+      const logoutButton = document.getElementById("logoutButton");
 
-      const myProjectsLink =
-        document.getElementById("myProjectsLink");
+      const myProjectsLink = document.getElementById("myProjectsLink");
 
-      const reviewProposalsLink =
-        document.getElementById("reviewProposalsLink");
+      const reviewProposalsLink = document.getElementById(
+        "reviewProposalsLink",
+      );
 
-      const findWorkLink =
-        document.getElementById("findWorkLink");
+      const findWorkLink = document.getElementById("findWorkLink");
 
-      const manageSkillsLink =
-        document.getElementById("manageSkillsLink");
+      const manageSkillsLink = document.getElementById("manageSkillsLink");
 
-      const findFreelancersLink =
-        document.getElementById("findFreelancersLink");
-
+      const findFreelancersLink = document.getElementById(
+        "findFreelancersLink",
+      );
 
       function showMessage(text, isError = false) {
-
         message.textContent = text;
 
-        message.className =
-          isError ? "message error" : "message";
+        message.className = isError ? "message error" : "message";
 
         message.hidden = !text;
-
       }
 
-
       async function loadDashboard() {
-
         refreshButton.disabled = true;
 
         content.hidden = true;
@@ -359,13 +312,11 @@
         showMessage("Loading your dashboard...");
 
         try {
-
           const response = await fetch("/api/dashboard", {
             cache: "no-store",
           });
 
           if (response.status === 401) {
-
             window.location.replace("/login.html");
 
             return;
@@ -374,11 +325,7 @@
           const data = await response.json();
 
           if (!response.ok) {
-
-            throw new Error(
-              data.message || "Unable to load dashboard."
-            );
-
+            throw new Error(data.message || "Unable to load dashboard.");
           }
 
           if (
@@ -392,15 +339,9 @@
             throw new Error("Invalid dashboard statistics.");
           }
 
+          const isClient = data.user.userRole === "Client";
 
-
-          const isClient =
-            data.user.userRole === "Client";
-
-          const isFreelancer =
-            data.user.userRole === "Freelancer";
-
-
+          const isFreelancer = data.user.userRole === "Freelancer";
 
           myProjectsLink.hidden = !isClient;
 
@@ -408,45 +349,34 @@
 
           findWorkLink.hidden = !isFreelancer;
           manageSkillsLink.hidden = !isFreelancer;
-         findFreelancersLink.hidden = !isClient;
+          findFreelancersLink.hidden = !isClient;
+          const isParticipant = isClient || isFreelancer;
 
+          document.getElementById("assignmentsLink").hidden = !isParticipant;
+          document.getElementById("paymentsLink").hidden = !isParticipant;
+          document.getElementById("reviewsLink").hidden = !isParticipant;
 
+          const title = isClient ? "Client dashboard" : "Freelancer dashboard";
 
+          document.title = title + " | AI Freelancing Platform";
 
+          document.getElementById("pageTitle").textContent = title;
 
-
-          const title = isClient
-            ? "Client dashboard"
-            : "Freelancer dashboard";
-
-          document.title =
-            title + " | AI Freelancing Platform";
-
-          document.getElementById("pageTitle").textContent =
-            title;
-
-          document.getElementById("pageSubtitle").textContent =
-            isClient
-              ? "An overview of your projects."
-              : "An overview of your proposals and assignments.";
-
-
+          document.getElementById("pageSubtitle").textContent = isClient
+            ? "An overview of your projects."
+            : "An overview of your proposals and assignments.";
 
           document.getElementById("welcome").textContent =
             "Welcome, " + data.user.fullName;
 
-          document.getElementById("accountEmail").textContent =
-            data.user.email;
+          document.getElementById("accountEmail").textContent = data.user.email;
 
           document.getElementById("accountRole").textContent =
             data.user.userRole;
 
-
-
           stats.replaceChildren();
 
           data.stats.forEach(function (item) {
-
             const card = document.createElement("div");
 
             card.className = "stat-card";
@@ -462,19 +392,13 @@
             card.append(label, value);
 
             stats.append(card);
-
           });
-
 
           // Empty activity message
 
-          const hasNoActivity = data.stats.every(
-            function (item) {
-
-              return Number(item.value) === 0;
-
-            }
-          );
+          const hasNoActivity = data.stats.every(function (item) {
+            return Number(item.value) === 0;
+          });
 
           emptyMessage.hidden = !hasNoActivity;
 
@@ -482,81 +406,41 @@
             ? "Your project activity will appear here."
             : "Your proposal and assignment activity will appear here.";
 
-
           content.hidden = false;
 
           showMessage("");
-
         } catch (error) {
-
-          showMessage(
-            error.message || "Unable to load dashboard.",
-            true
-          );
-
+          showMessage(error.message || "Unable to load dashboard.", true);
         } finally {
-
           refreshButton.disabled = false;
-
         }
-
       }
 
+      refreshButton.addEventListener("click", loadDashboard);
 
+      logoutButton.addEventListener("click", async function () {
+        logoutButton.disabled = true;
 
-      refreshButton.addEventListener(
-        "click",
-        loadDashboard
-      );
+        try {
+          const response = await fetch("/api/auth/logout", {
+            method: "POST",
+          });
 
+          const data = await response.json();
 
-      logoutButton.addEventListener(
-        "click",
-        async function () {
-
-          logoutButton.disabled = true;
-
-          try {
-
-            const response = await fetch(
-              "/api/auth/logout",
-              {
-                method: "POST",
-              }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-
-              throw new Error(
-                data.message || "Unable to sign out."
-              );
-
-            }
-
-            window.location.replace("/login.html");
-
-          } catch (error) {
-
-            showMessage(
-              error.message || "Unable to sign out.",
-              true
-            );
-
-          } finally {
-
-            logoutButton.disabled = false;
-
+          if (!response.ok) {
+            throw new Error(data.message || "Unable to sign out.");
           }
 
+          window.location.replace("/login.html");
+        } catch (error) {
+          showMessage(error.message || "Unable to sign out.", true);
+        } finally {
+          logoutButton.disabled = false;
         }
-      );
-
+      });
 
       loadDashboard();
-
     </script>
-
   </body>
 </html>
