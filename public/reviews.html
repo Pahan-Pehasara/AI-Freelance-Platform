@@ -1,7 +1,84 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reviews & Ratings</title><style>body{font:16px system-ui,sans-serif;background:#f5f7fb;color:#182238;margin:0}main{max-width:900px;margin:35px auto;padding:0 18px}section{background:white;border-radius:12px;padding:22px;margin:18px 0;box-shadow:0 2px 12px #15223a13}h1{margin-bottom:8px}label{display:block;margin:14px 0 5px}select,textarea,input,button{box-sizing:border-box;width:100%;padding:11px;border:1px solid #bfc8d8;border-radius:7px;font:inherit}button{background:#2858c7;color:white;border:0;margin-top:15px;cursor:pointer}button:disabled{opacity:.5}li{margin:12px 0;line-height:1.5}.muted{color:#56637a}.error{color:#a21c28}.success{color:#126d38}nav a{margin-right:18px}</style></head><body><main><nav><a href="/">Home</a><a href="/reports.html">Reports</a></nav><h1>Reviews & Ratings</h1><p class="muted">Sign in as a Client or Freelancer to submit reviews after completion.</p><section><h2>Submit a review</h2><form id="form"><label for="assignment">Completed assignment</label><select id="assignment" required><option value="">Loading…</option></select><label for="rating">Rating</label><select id="rating" required><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select><label for="reviewText">Review (optional)</label><textarea id="reviewText" maxlength="2000" rows="4"></textarea><button id="submit">Submit review</button></form><p id="message" role="status"></p></section><section><h2>My review history</h2><ul id="history"></ul></section><section><h2>Freelancer ratings</h2><label for="freelancerID">Freelancer user ID</label><input id="freelancerID" type="number" min="1" step="1"><button id="lookup">Find reviews</button><div id="freelancerResult" aria-live="polite"></div></section></main><script>
-async function api(url,options){const r=await fetch(url,{credentials:'same-origin',...options});let data;try{data=await r.json()}catch{throw Error('Unexpected server response')}if(!r.ok)throw Error(data.message||'Request failed');return data}
-const el=id=>document.getElementById(id);
-function item(text){const li=document.createElement('li');li.textContent=text;return li}
-async function load(){try{const [eligible,mine]=await Promise.all([api('/api/reviews/eligible'),api('/api/reviews/mine')]);el('assignment').replaceChildren();const opt=document.createElement('option');opt.value='';opt.textContent=eligible.assignments.length?'Choose an assignment':'No eligible completed assignments';el('assignment').append(opt);for(const a of eligible.assignments){const o=document.createElement('option');o.value=a.assignmentID;o.textContent=`${a.projectTitle} — review ${a.revieweeName} (#${a.assignmentID})`;el('assignment').append(o)}el('history').replaceChildren(...(mine.reviews.length?mine.reviews.map(r=>item(`${r.projectTitle}: ${r.rating}/5 ★ — ${r.reviewerName} → ${r.revieweeName}${r.reviewText?' — '+r.reviewText:''}`)):[item('No reviews yet.')]))}catch(e){el('message').className='error';el('message').textContent=e.message;el('assignment').replaceChildren(new Option('Sign in to view assignments',''));el('history').replaceChildren(item(e.message))}}
-el('form').addEventListener('submit',async e=>{e.preventDefault();el('submit').disabled=true;try{await api('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({assignmentID:Number(el('assignment').value),rating:Number(el('rating').value),reviewText:el('reviewText').value})});el('message').className='success';el('message').textContent='Review submitted successfully.';el('reviewText').value='';await load()}catch(err){el('message').className='error';el('message').textContent=err.message}finally{el('submit').disabled=false}});
-el('lookup').addEventListener('click',async()=>{const target=el('freelancerResult');target.replaceChildren();const id=Number(el('freelancerID').value);if(!Number.isInteger(id)||id<1){target.textContent='Enter a valid freelancer ID.';return}try{const data=await api('/api/reviews/freelancer/'+id);const h=document.createElement('h3');h.textContent=`${data.freelancer.fullName} — average ${data.freelancer.averageRating??'Not rated'}`;target.append(h);const ul=document.createElement('ul');ul.replaceChildren(...(data.reviews.length?data.reviews.map(r=>item(`${r.rating}/5 ★ — ${r.reviewerName}: ${r.reviewText||'(no comment)'}`)):[item('No reviews yet.')]));target.append(ul)}catch(e){target.textContent=e.message}});load();</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Reviews | AI Freelance</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/assets/ai-freelance.svg">
+    <link rel="stylesheet" href="/assets/workspace.css">
+    <script src="/scripts/workspace.js" defer></script>
+    <script src="/scripts/reviews.js" defer></script>
+  </head>
+  <body data-layout="app" data-title="Reviews">
+    <main>
+      <div class="page-content">
+        <header class="page-heading">
+          <div>
+            <h1>Reviews</h1>
+            <p>Review the people you’ve worked with and see feedback on completed projects.</p>
+          </div>
+        </header>
+        <div class="split-view">
+          <div class="stack">
+            <section class="card" aria-labelledby="review-heading">
+              <div class="section-heading">
+                <h2 id="review-heading">Submit a review</h2>
+                <p>Each participant can leave one review per completed assignment.</p>
+              </div>
+              <form id="form">
+                <fieldset id="fields" disabled>
+                  <label for="assignment">Completed assignment</label>
+                  <select id="assignment" required aria-describedby="recipient">
+                    <option value="">Loading assignments…</option>
+                  </select>
+                  <p id="recipient" class="hint"></p>
+                  <fieldset class="rating-field">
+                    <legend>Rating</legend>
+                    <div class="rating-options">
+                      <label><input type="radio" name="rating" value="1" required> <span>1</span><span class="visually-hidden"> out of 5</span></label>
+                      <label><input type="radio" name="rating" value="2"> <span>2</span><span class="visually-hidden"> out of 5</span></label>
+                      <label><input type="radio" name="rating" value="3"> <span>3</span><span class="visually-hidden"> out of 5</span></label>
+                      <label><input type="radio" name="rating" value="4"> <span>4</span><span class="visually-hidden"> out of 5</span></label>
+                      <label><input type="radio" name="rating" value="5"> <span>5</span><span class="visually-hidden"> out of 5</span></label>
+                    </div>
+                  </fieldset>
+                  <label for="reviewText">Review (optional)</label>
+                  <textarea id="reviewText" maxlength="2000" rows="4"></textarea>
+                  <button id="submit" type="submit" data-icon="star">Submit review</button>
+                </fieldset>
+              </form>
+              <p id="message" class="feedback" data-state="loading" role="status">Loading eligible assignments…</p>
+            </section>
+            <section class="card" aria-labelledby="rating-heading" id="freelancer-ratings">
+              <div class="section-heading">
+                <h2 id="rating-heading">Freelancer ratings</h2>
+                <p id="ratingsGuide">See a freelancer’s average rating and individual reviews.</p>
+              </div>
+              <div id="ratingLinks" class="actions"></div>
+              <details class="lookup-details">
+                <summary>Look up by freelancer ID</summary>
+                <form id="lookupForm">
+                  <div class="selection-row">
+                    <div>
+                      <label for="freelancerID">Freelancer user ID</label>
+                      <input id="freelancerID" type="number" min="1" max="2147483647" step="1" required>
+                    </div>
+                    <button id="lookup" class="secondary-button" type="submit">Find reviews</button>
+                  </div>
+                </form>
+              </details>
+              <div id="freelancerResult" aria-live="polite"></div>
+            </section>
+          </div>
+          <section class="card" aria-labelledby="history-heading">
+            <h2 id="history-heading">My review history</h2>
+            <p id="historyStatus" class="feedback" data-state="loading" role="status">Loading review history…</p>
+            <ul id="history" class="review-list"></ul>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

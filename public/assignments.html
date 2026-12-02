@@ -1,90 +1,36 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Assignments</title>
-</head>
-
-<body>
-
-<h1>My Assignments</h1>
-
-<div id="assignments"></div>
-
-<script>
-async function loadAssignments(){
-
-    const response = await fetch("/api/assignments");
-
-    if(response.status===401){
-        location.href="/login.html";
-        return;
-    }
-
-    const data = await response.json();
-
-    const container=document.getElementById("assignments");
-
-    if(data.assignments.length===0){
-
-        container.innerHTML="<p>No assignments found.</p>";
-        return;
-
-    }
-
-    data.assignments.forEach(function(item){
-
-        container.innerHTML += `
-            <hr>
-
-            <h3>${item.projectTitle}</h3>
-
-            <p>Client : ${item.clientName}</p>
-
-            <p>Freelancer : ${item.freelancerName}</p>
-
-            <p>Status : ${item.projectStatus}</p>
-
-            <p>Amount : LKR ${item.agreedAmount}</p>
-            
-            ${item.projectStatus === "InProgress" ? `
-                <button onclick="completeAssignment(${item.assignmentID})">
-                    Complete Project
-                </button>
-            ` : ""}
-
-            
-
-        `;
-
-    });
-
-}
-
-async function completeAssignment(assignmentID) {
-
-    if (!confirm("Are you sure you want to mark this project as completed?")) {
-        return;
-    }
-
-    const response = await fetch("/api/assignments/" + assignmentID + "/complete", {
-        method: "POST"
-    });
-
-    const data = await response.json();
-
-    alert(data.message);
-
-    if (response.ok) {
-        location.reload();
-    }
-
-}
-
-loadAssignments();
-
-</script>
-
-</body>
-
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>My Assignments | AI Freelance</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/assets/ai-freelance.svg">
+    <link rel="stylesheet" href="/assets/workspace.css">
+    <script src="/scripts/workspace.js" defer></script>
+    <script src="/scripts/assignments.js" defer></script>
+  </head>
+  <body data-layout="app" data-title="My Assignments">
+    <main>
+      <div class="page-content">
+        <header class="page-heading">
+          <div>
+            <h1>My assignments</h1>
+            <p>See who’s working on each project, the agreed amount and its current status.</p>
+          </div>
+          <button id="refresh" class="secondary-button" type="button" data-icon="refresh">Refresh</button>
+        </header>
+        <div class="stack">
+          <p id="message" class="feedback" data-state="loading" role="status">Loading assignments…</p>
+          <section id="assignments" class="assignment-list" aria-label="Your assignments" aria-busy="true"></section>
+          <div id="empty" class="empty-state" hidden>
+            <h2>No assignments yet</h2>
+            <p id="emptyCopy"></p>
+            <a id="emptyLink"></a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
 </html>
