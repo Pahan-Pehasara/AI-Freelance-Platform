@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Dashboard | AI Freelance</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/assets/ai-freelance.svg">
+    <link rel="stylesheet" href="/assets/workspace.css">
+    <script src="/scripts/workspace.js" defer></script>
+    <script src="/scripts/dashboard.js" defer></script>
+  </head>
+  <body data-layout="app" data-title="Dashboard">
+    <main>
+      <div class="page-content">
+        <header class="page-heading">
+          <div>
+            <h1>Dashboard</h1>
+            <p>Track your projects and activity from one place.</p>
+          </div>
+          <button id="refreshButton" class="secondary-button" type="button" data-icon="refresh">Refresh</button>
+        </header>
+        <p id="message" class="feedback" data-state="loading" role="status">Loading your dashboard…</p>
+        <div id="dashboardContent" class="stack" hidden>
+          <section class="hero" aria-labelledby="welcome">
+            <h2 id="welcome"></h2>
+            <p id="pageSubtitle"></p>
+            <a class="button" id="primaryAction"></a>
+          </section>
+          <section aria-labelledby="activity-heading">
+            <div class="section-heading"><h2 id="activity-heading">Activity overview</h2></div>
+            <dl id="stats" class="stats"></dl>
+            <p id="emptyMessage" class="empty-state" hidden></p>
+          </section>
+          <div class="dashboard-grid">
+            <section class="card" aria-labelledby="actions-heading">
+              <h2 id="actions-heading">Quick actions</h2>
+              <div id="quickActions"></div>
+            </section>
+            <section class="card account-summary" aria-labelledby="account-heading">
+              <h2 id="account-heading">Your account</h2>
+              <span class="avatar" id="accountAvatar" aria-hidden="true"></span>
+              <h3 id="accountName"></h3>
+              <p id="accountEmail" class="muted"></p>
+              <span id="accountRole" class="badge" data-tone="info"></span>
+              <div class="actions form-actions"><a href="/profile.html">Edit profile</a></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Find Freelancers | AI Freelance</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/assets/ai-freelance.svg">
+    <link rel="stylesheet" href="/assets/workspace.css">
+    <script src="/scripts/workspace.js" defer></script>
+    <script src="/scripts/freelancers.js" defer></script>
+  </head>
+  <body data-layout="app" data-title="Find Freelancers">
+    <main>
+      <div class="page-content">
+        <header class="page-heading">
+          <div>
+            <h1>Find freelancers</h1>
+            <p>Search AI specialists by skill or service and compare what they offer.</p>
+          </div>
+        </header>
+        <div class="stack">
+          <form id="filterForm" class="filters">
+            <label for="searchInput">Search by name, skill or service</label>
+            <input type="search" id="searchInput" maxlength="100">
+
+            <div class="filter-grid">
+              <div>
+                <label for="skillFilter">Skill</label>
+                <select id="skillFilter">
+                  <option value="">All skills</option>
+                </select>
+              </div>
+              <div>
+                <label for="serviceFilter">AI service</label>
+                <select id="serviceFilter">
+                  <option value="">All services</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="submit">Search</button>
+              <button type="button" id="clearFilters" class="secondary-button">Clear filters</button>
+            </div>
+          </form>
+
+          <p id="message" class="feedback" role="alert"></p>
+
+          <p id="resultCount" aria-live="polite"></p>
+
+          <div id="freelancerList"></div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

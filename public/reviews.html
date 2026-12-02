@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Reviews | AI Freelance</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/assets/ai-freelance.svg">
+    <link rel="stylesheet" href="/assets/workspace.css">
+    <script src="/scripts/workspace.js" defer></script>
+    <script src="/scripts/reviews.js" defer></script>
+  </head>
+  <body data-layout="app" data-title="Reviews">
+    <main>
+      <div class="page-content">
+        <header class="page-heading">
+          <div>
+            <h1>Reviews</h1>
+            <p>Review the people you’ve worked with and see feedback on completed projects.</p>
+          </div>
+        </header>
+        <div class="split-view">
+          <div class="stack">
+            <section class="card" aria-labelledby="review-heading">
+              <div class="section-heading">
+                <h2 id="review-heading">Submit a review</h2>
+                <p>Each participant can leave one review per completed assignment.</p>
+              </div>
+              <form id="form">
+                <fieldset id="fields" disabled>
+                  <label for="assignment">Completed assignment</label>
+                  <select id="assignment" required aria-describedby="recipient">
+                    <option value="">Loading assignments…</option>
+                  </select>
+                  <p id="recipient" class="hint"></p>
+                  <fieldset class="rating-field">
+                    <legend>Rating</legend>
+                    <div class="rating-options">
+                      <label><input type="radio" name="rating" value="1" required> <span>1</span><span class="visually-hidden"> out of 5</span></label>
+                      <label><input type="radio" name="rating" value="2"> <span>2</span><span class="visually-hidden"> out of 5</span></label>
+                      <label><input type="radio" name="rating" value="3"> <span>3</span><span class="visually-hidden"> out of 5</span></label>
+                      <label><input type="radio" name="rating" value="4"> <span>4</span><span class="visually-hidden"> out of 5</span></label>
+                      <label><input type="radio" name="rating" value="5"> <span>5</span><span class="visually-hidden"> out of 5</span></label>
+                    </div>
+                  </fieldset>
+                  <label for="reviewText">Review (optional)</label>
+                  <textarea id="reviewText" maxlength="2000" rows="4"></textarea>
+                  <button id="submit" type="submit" data-icon="star">Submit review</button>
+                </fieldset>
+              </form>
+              <p id="message" class="feedback" data-state="loading" role="status">Loading eligible assignments…</p>
+            </section>
+            <section class="card" aria-labelledby="rating-heading" id="freelancer-ratings">
+              <div class="section-heading">
+                <h2 id="rating-heading">Freelancer ratings</h2>
+                <p id="ratingsGuide">See a freelancer’s average rating and individual reviews.</p>
+              </div>
+              <div id="ratingLinks" class="actions"></div>
+              <details class="lookup-details">
+                <summary>Look up by freelancer ID</summary>
+                <form id="lookupForm">
+                  <div class="selection-row">
+                    <div>
+                      <label for="freelancerID">Freelancer user ID</label>
+                      <input id="freelancerID" type="number" min="1" max="2147483647" step="1" required>
+                    </div>
+                    <button id="lookup" class="secondary-button" type="submit">Find reviews</button>
+                  </div>
+                </form>
+              </details>
+              <div id="freelancerResult" aria-live="polite"></div>
+            </section>
+          </div>
+          <section class="card" aria-labelledby="history-heading">
+            <h2 id="history-heading">My review history</h2>
+            <p id="historyStatus" class="feedback" data-state="loading" role="status">Loading review history…</p>
+            <ul id="history" class="review-list"></ul>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

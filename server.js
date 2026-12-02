@@ -33,7 +33,7 @@ app.use(
   }),
 );
 
-app.use("/api/auth", function (req, res, next) {
+app.use("/api", function (req, res, next) {
   res.set("Cache-Control", "no-store");
 
   if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
@@ -54,6 +54,19 @@ app.use("/api/auth", function (req, res, next) {
 });
 
 app.use("/api/auth", require("./routes/auth"));
+app.use("/api/dashboard", require("./routes/dashboard"));
+app.use("/api/profile", require("./routes/profile"));
+app.use("/api/freelancer-profile", require("./routes/freelancer-profile"));
+app.use("/api/freelancer-directory", require("./routes/freelancer-directory"));
+app.use("/api/catalog", require("./routes/catalog"));
+app.use("/api/projects", require("./routes/projects"));
+app.use("/api/work", require("./routes/work"));
+app.use("/api/payments", require("./routes/payments"));
+app.use("/api/client-proposals", require("./routes/client-proposals"));
+app.use("/api/assignments", require("./routes/assignments"));
+app.use("/api/reviews", require("./routes/reviews"));
+app.use("/api/reports", require("./routes/reports"));
+
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/", function (req, res) {

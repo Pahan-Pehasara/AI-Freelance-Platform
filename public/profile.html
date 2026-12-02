@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Profile | AI Freelance</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/assets/ai-freelance.svg">
+    <link rel="stylesheet" href="/assets/workspace.css">
+    <script src="/scripts/workspace.js" defer></script>
+    <script src="/scripts/profile.js" defer></script>
+  </head>
+  <body data-layout="app" data-title="Profile">
+    <main>
+      <div class="page-content">
+        <header class="page-heading">
+          <div>
+            <h1>Your profile</h1>
+            <p>Update your contact details and the information associated with your account.</p>
+          </div>
+        </header>
+        <section class="card profile-card">
+          <h2>Account details</h2>
+          <form id="profileForm">
+            <fieldset id="formFields" disabled>
+              <label for="fullName">Full name</label>
+              <input
+                id="fullName"
+                type="text"
+                minlength="2"
+                maxlength="100"
+                autocomplete="name"
+                required
+              />
+
+              <label for="email">Email address</label>
+              <input id="email" type="email" readonly />
+
+              <label for="userRole">Account type</label>
+              <input id="userRole" type="text" readonly />
+
+              <label for="phoneNumber">Phone number — optional</label>
+              <input
+                id="phoneNumber"
+                type="tel"
+                maxlength="25"
+                autocomplete="tel"
+              />
+
+              <fieldset id="clientFields" hidden disabled>
+                <legend>Client details</legend>
+
+                <label for="companyName">Company name — optional</label>
+                <input
+                  id="companyName"
+                  type="text"
+                  maxlength="150"
+                  autocomplete="organization"
+                />
+
+                <label for="billingAddress">Billing address — optional</label>
+                <textarea id="billingAddress" maxlength="300" rows="3"></textarea>
+              </fieldset>
+
+              <fieldset id="freelancerFields" hidden disabled>
+                <legend>Professional details</legend>
+
+                <label for="professionalTitle">Professional title — optional</label>
+                <input
+                  id="professionalTitle"
+                  type="text"
+                  maxlength="100"
+                  placeholder="Example: AI Chatbot Developer"
+                />
+
+                <label for="bio">About you — optional</label>
+                <textarea id="bio" maxlength="1000" rows="5"></textarea>
+
+                <label for="hourlyRate">Hourly rate (LKR) — optional</label>
+                <input
+                  id="hourlyRate"
+                  type="number"
+                  min="0"
+                  max="99999999.99"
+                  step="0.01"
+                />
+
+                <label for="portfolioURL">Portfolio URL — optional</label>
+                <input
+                  id="portfolioURL"
+                  type="url"
+                  maxlength="500"
+                  placeholder="https://example.com"
+                />
+              </fieldset>
+
+              <button id="saveButton" type="submit">Save changes</button>
+            </fieldset>
+          </form>
+
+          <p id="message" class="feedback" data-state="loading" role="status" aria-live="polite">
+            Loading your profile...
+          </p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

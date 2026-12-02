@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>My Assignments | AI Freelance</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/assets/ai-freelance.svg">
+    <link rel="stylesheet" href="/assets/workspace.css">
+    <script src="/scripts/workspace.js" defer></script>
+    <script src="/scripts/assignments.js" defer></script>
+  </head>
+  <body data-layout="app" data-title="My Assignments">
+    <main>
+      <div class="page-content">
+        <header class="page-heading">
+          <div>
+            <h1>My assignments</h1>
+            <p>See who’s working on each project, the agreed amount and its current status.</p>
+          </div>
+          <button id="refresh" class="secondary-button" type="button" data-icon="refresh">Refresh</button>
+        </header>
+        <div class="stack">
+          <p id="message" class="feedback" data-state="loading" role="status">Loading assignments…</p>
+          <section id="assignments" class="assignment-list" aria-label="Your assignments" aria-busy="true"></section>
+          <div id="empty" class="empty-state" hidden>
+            <h2>No assignments yet</h2>
+            <p id="emptyCopy"></p>
+            <a id="emptyLink"></a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

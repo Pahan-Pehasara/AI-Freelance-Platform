@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Payments | AI Freelance</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/assets/ai-freelance.svg">
+    <link rel="stylesheet" href="/assets/workspace.css">
+    <script src="/scripts/workspace.js" defer></script>
+    <script src="/scripts/payments.js" defer></script>
+  </head>
+  <body data-layout="app" data-title="Payments">
+    <main>
+      <div class="page-content">
+        <header class="page-heading">
+          <div>
+            <h1>Payments</h1>
+            <p>Track completed payments and balances in LKR. Recording a payment does not transfer funds.</p>
+          </div>
+        </header>
+        <div class="stack">
+          <section class="card">
+            <div class="selection-row">
+              <div>
+                <label for="assignment">Assignment</label>
+                <select id="assignment" disabled></select>
+              </div>
+              <button id="refresh" class="secondary-button" type="button" data-icon="refresh">Refresh</button>
+            </div>
+            <p id="message" class="feedback" data-state="loading" role="status" aria-live="polite">Loading...</p>
+          </section>
+
+          <div id="details" class="stack" hidden>
+            <section class="card">
+              <h2 id="title"></h2>
+              <div id="people"></div>
+              <dl class="totals">
+                <div><dt>Agreed amount</dt><dd id="agreed"></dd></div>
+                <div><dt>Total completed payments</dt><dd id="paid"></dd></div>
+                <div><dt>Outstanding balance</dt><dd id="outstanding"></dd></div>
+              </dl>
+              <p id="note" class="feedback"></p>
+              <p id="paymentMessage" class="feedback" role="status" tabindex="-1"></p>
+
+              <form id="paymentForm" hidden>
+                <fieldset id="fields">
+                  <label for="amount">Amount (LKR)</label>
+                  <input id="amount" type="number" min="0.01" step="0.01" required />
+
+                  <label for="method">Payment method</label>
+                  <select id="method" required>
+                    <option value="">Select a method</option>
+                    <option value="BankTransfer">Bank transfer</option>
+                    <option value="Card">Card</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Other">Other</option>
+                  </select>
+
+                  <label for="reference">Transaction reference (optional)</label>
+                  <input id="reference" type="text" maxlength="100" />
+
+                  <button type="submit">Record payment</button>
+                </fieldset>
+              </form>
+            </section>
+
+            <section class="card">
+              <h2>Payment history</h2>
+              <p id="empty" class="empty-state">No payments recorded yet.</p>
+              <div class="table-wrap" role="region" aria-label="Payment history table" tabindex="0" id="historyTable">
+                <table id="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Date</th>
+                      <th scope="col" class="numeric">Amount</th>
+                      <th scope="col">Method</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Reference</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

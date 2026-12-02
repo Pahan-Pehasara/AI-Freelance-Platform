@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>My Projects | AI Freelance</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/assets/ai-freelance.svg">
+    <link rel="stylesheet" href="/assets/workspace.css">
+    <script src="/scripts/workspace.js" defer></script>
+    <script src="/scripts/projects.js" defer></script>
+  </head>
+  <body data-layout="app" data-title="My Projects">
+    <main>
+      <div class="page-content">
+        <header class="page-heading">
+          <div>
+            <h1>My projects</h1>
+            <p>Post a brief and track the projects you’ve created.</p>
+          </div>
+        </header>
+        <div class="split-view">
+          <section class="card" id="post-project">
+            <div class="section-heading">
+              <h2>Post a project</h2>
+              <p>Describe the work and the skills you need. All budgets are in LKR.</p>
+            </div>
+
+            <form id="projectForm" hidden>
+              <fieldset id="formFields" disabled>
+                <label for="title">Project title</label>
+                <input
+                  id="title"
+                  type="text"
+                  minlength="5"
+                  maxlength="200"
+                  required
+                />
+
+                <label for="description">Project description</label>
+                <textarea
+                  id="description"
+                  rows="6"
+                  minlength="20"
+                  maxlength="10000"
+                  required
+                ></textarea>
+
+                <label for="serviceID">AI service</label>
+                <select id="serviceID" required>
+                  <option value="">Select a service</option>
+                </select>
+
+                <label for="budget">Budget (LKR)</label>
+                <input
+                  id="budget"
+                  type="number"
+                  min="0.01"
+                  max="9999999999.99"
+                  step="0.01"
+                  required
+                />
+
+                <label for="deadline">Deadline</label>
+                <input id="deadline" type="date" aria-describedby="deadlineHelp" required />
+                <small id="deadlineHelp">Select a date after today in Sri Lanka.</small>
+
+                <fieldset class="skills">
+                  <legend>Required skills</legend>
+                  <p>Select at least one skill, up to 20.</p>
+                  <div id="skillOptions"></div>
+                </fieldset>
+
+                <button id="postButton" type="submit">Post project</button>
+              </fieldset>
+            </form>
+
+            <p id="message" class="feedback" data-state="loading" role="status" aria-live="polite">
+              Loading project form...
+            </p>
+          </section>
+
+          <section id="projectSection" class="card" hidden>
+            <div class="list-heading">
+              <h2>Posted projects</h2>
+              <button id="refreshButton" class="secondary-button" type="button" data-icon="refresh">Refresh</button>
+            </div>
+
+            <p id="listMessage" class="feedback" role="status" aria-live="polite"></p>
+            <div id="projectList"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Review Proposals | AI Freelance</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/assets/ai-freelance.svg">
+    <link rel="stylesheet" href="/assets/workspace.css">
+    <script src="/scripts/workspace.js" defer></script>
+    <script src="/scripts/client-proposals.js" defer></script>
+  </head>
+  <body data-layout="app" data-title="Review Proposals">
+    <main>
+      <div class="page-content">
+        <header class="page-heading">
+          <div>
+            <h1>Review proposals</h1>
+            <p>Compare offers for your projects and select a freelancer.</p>
+          </div>
+        </header>
+        <div class="stack">
+          <section class="card">
+            <div class="selection-row">
+              <div>
+                <label for="projectSelect">Choose your project</label>
+                <select id="projectSelect" disabled>
+                  <option value="">Loading projects…</option>
+                </select>
+              </div>
+              <button id="refreshButton" class="secondary-button" type="button" data-icon="refresh">Refresh</button>
+            </div>
+
+            <p id="message" class="feedback" data-state="loading" role="status" aria-live="polite">
+              Loading your projects...
+            </p>
+          </section>
+
+          <section class="card" id="projectSection" hidden>
+            <h2>Project details</h2>
+            <div id="projectDetails"></div>
+          </section>
+
+          <section class="card" id="proposalSection" hidden>
+            <h2>Received proposals</h2>
+            <p id="emptyMessage" class="feedback"></p>
+            <div id="proposalList"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

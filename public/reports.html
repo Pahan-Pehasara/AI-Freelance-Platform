@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Management Reports | AI Freelance</title>
+    <script src="/scripts/theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/assets/ai-freelance.svg">
+    <link rel="stylesheet" href="/assets/workspace.css">
+    <script src="/scripts/workspace.js" defer></script>
+    <script src="/scripts/reports.js" defer></script>
+  </head>
+  <body data-layout="app" data-title="Management Reports">
+    <main>
+      <div class="page-content">
+        <header class="page-heading">
+          <div>
+            <h1>Management reports</h1>
+            <p>Track project activity, payment balances and freelancer outcomes.</p>
+          </div>
+          <button id="refresh" class="secondary-button" type="button" data-icon="refresh">Refresh</button>
+        </header>
+        <div class="stack">
+          <p id="error" class="feedback" data-state="loading" role="status">Loading reports…</p>
+          <div id="reportContent" class="stack" hidden>
+            <section aria-label="Portfolio totals">
+              <dl class="stats" id="totals"></dl>
+            </section>
+            <div class="report-grid">
+              <section class="card" aria-labelledby="status-heading">
+                <div class="section-heading">
+                  <h2 id="status-heading">Projects by status</h2>
+                  <p>Count of projects at each stage.</p>
+                </div>
+                <div id="status"></div>
+              </section>
+              <section class="card" aria-labelledby="freelancers-heading">
+                <div class="section-heading">
+                  <h2 id="freelancers-heading">Freelancer summary</h2>
+                  <p>Assignments, completed projects and average reviews.</p>
+                </div>
+                <div id="freelancers"></div>
+              </section>
+            </div>
+            <section class="card" aria-labelledby="projects-heading">
+              <div class="section-heading">
+                <h2 id="projects-heading">Project and payment summary</h2>
+                <p>Budget, agreed amount and payment activity for each project. Amounts are in LKR.</p>
+              </div>
+              <div id="projects"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
